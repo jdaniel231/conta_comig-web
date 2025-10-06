@@ -2,6 +2,7 @@ import './App.css'
 import { Routes, Route } from 'react-router-dom'
 import Login from './pages/Login'
 import Layout from './components/layout/Layout'
+import Dashboard from './pages/Dashboard'
 
 function App() {
   return (
@@ -11,9 +12,7 @@ function App() {
 
       {/* Route for pages with layout */}
       <Route element={<Layout />}>
-        {/* Add your other routes here that should have the layout */}
-        {/* For example: */}
-        {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+        <Route path="/dashboard" element={<Dashboard />} />
       </Route>
     </Routes>
   )
