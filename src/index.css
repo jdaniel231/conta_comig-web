@@ -1,1 +1,13 @@
-/* Tailwind CSS directives removed */
+:root {
+  --primary-green: #28a745;
+  --danger-red: #dc3545;
+}
+
+body {
+  background-color: #f8f9fa;
+  min-height: 100vh; /* Ensure background covers full viewport height */
+}
+
+.bg-custom-dark {
+  background-color: #102a43 !important; /* Dark slate blue from image */
+}
