@@ -1,12 +1,21 @@
 import './App.css'
+import { Routes, Route } from 'react-router-dom'
+import Login from './pages/Login'
+import Layout from './components/layout/Layout'
 
 function App() {
   return (
-    <div className="flex justify-center items-center h-screen">
-      <h1 className="text-3xl font-bold underline text-blue-500">
-        Hello world!
-      </h1>
-    </div>
+    <Routes>
+      {/* Route for Login page without layout */}
+      <Route path="/" element={<Login />} />
+
+      {/* Route for pages with layout */}
+      <Route element={<Layout />}>
+        {/* Add your other routes here that should have the layout */}
+        {/* For example: */}
+        {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+      </Route>
+    </Routes>
   )
 }
 
