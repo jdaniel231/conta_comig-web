@@ -1,9 +1,11 @@
 import './App.css'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
-import Layout from './components/layout/Layout'
 import Dashboard from './pages/Dashboard'
-import ProtectedRouter from './components/ProtectedRouter'
+import Categories from './pages/categories/Index'
+import CategorieNew from './pages/categories/New'
+import CategorieEdit from './pages/categories/Edit'
+import ProtectedLayout from './components/layout/ProtectedLayout'
 
 function App() {
   const isAuthenticated = !!localStorage.getItem('token');
@@ -14,17 +16,15 @@ function App() {
       {/* Route for Login page without layout */}
       <Route path="/" element={<Login />} />
 
-      {/* Route for pages with layout */}
-      <Route 
-        path="/dashboard"
-        element={
-          <ProtectedRouter>
-              <Layout>
-            <Dashboard />
-          </Layout>
-          </ProtectedRouter>
-        }/>
-        <Route
+      {/* Protected routes with layout */}
+      <Route element={<ProtectedLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/categorias" element={<Categories />} />
+        <Route path="/categorias/nova" element={<CategorieNew />} />
+        <Route path="/categorias/editar/:id" element={<CategorieEdit />} />
+      </Route>
+
+      <Route
         path="/"
         element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
       />
