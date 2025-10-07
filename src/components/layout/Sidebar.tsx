@@ -1,6 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const Sidebar = () => {
+  const location = useLocation();
+  const { pathname } = location;
+
   return (
     <div className="card shadow-sm m-3" style={{ width: '280px', borderRadius: '0.5rem' }}>
       <div className="card-body d-flex flex-column p-3">
@@ -10,7 +13,7 @@ const Sidebar = () => {
         <hr />
         <ul className="nav nav-pills flex-column mb-auto">
           <li className="nav-item">
-            <Link to="/dashboard" className="nav-link active" aria-current="page">
+            <Link to="/dashboard" className={`nav-link ${pathname === '/dashboard' ? 'active' : 'text-dark'}`} aria-current="page">
               Dashboard
             </Link>
           </li>
@@ -25,7 +28,7 @@ const Sidebar = () => {
             </Link>
           </li>
           <li>
-            <Link to="#" className="nav-link text-dark">
+            <Link to="/categorias" className={`nav-link ${pathname.startsWith('/categorias') ? 'active' : 'text-dark'}`}>
               Categorias
             </Link>
           </li>
