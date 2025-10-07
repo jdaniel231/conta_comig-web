@@ -1,11 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { logout } from '../../services/auth';
 
 const Navbar = () => {
   const userName = "Nome do Usuário"; // Replace with actual user name from authentication context
+  const navigate = useNavigate();
 
-  const handleLogout = () => {
-    // Implement logout logic here
-    console.log("User logged out");
+  const handleLogout = async () => {
+    const data = await logout();
+    console.log("User logged out", data);
+    navigate("/");
   };
 
   return (
