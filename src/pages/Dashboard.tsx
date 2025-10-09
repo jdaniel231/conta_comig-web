@@ -1,43 +1,72 @@
 import React, { useEffect, useState } from 'react';
-import ListTrasactions from '../components/transactions/List';
-import { getTrasactions } from '../services/trasactions';
+import ListTransactions from '../components/transactions/List';
+import { getTransactions } from '../services/transactions';
 import { getCategories } from '../services/categories';
-
+import IncomeModal from '../components/transactions/IncomeModal';
+import { getAccounts } from '../services/accounts';
+import ExpenseModal from '../components/transactions/ExpenseModal';
 
 const Dashboard = () => {
 
   const [transactions, setTransactions] = useState([])
+  const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [incomeCategories, setIncomeCategories] = useState([]);
+  const [expenseCategories, setExpenseCategories] = useState([]);
   const [categoryMap, setCategoryMap] = useState(new Map());
+  const [isIncomeModalOpen, setIsIncomeModalOpen] = useState(false);
+  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+
+  const fetchDashboardData = async () => {
+    try {
+      // Fetch accounts
+      const accountsResponse = await getAccounts();
+      setAccounts(accountsResponse.accounts || []);
+
+      // Fetch transactions
+      const transactionsResponse = await getTransactions();
+      const transactionsData = transactionsResponse.transactions || [];
+      setTransactions(transactionsData);
+
+      // Fetch categories
+      const categoriesResponse = await getCategories();
+      setCategories(categoriesResponse);
+      const income = categoriesResponse.filter(c => c.category_type === 'income');
+      const expense = categoriesResponse.filter(c => c.category_type === 'expense');
+      setIncomeCategories(income);
+      setExpenseCategories(expense);
+
+      // Create category map
+      const map = new Map();
+      categoriesResponse.forEach((category: { id: number; name: string; category_type: string }) => {
+        map.set(category.id, { name: category.name, type: category.category_type });
+      });
+      setCategoryMap(map);
+
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    }
+  };
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        // Fetch transactions
-        const transactionsResponse = await getTrasactions();
-        const transactionsData = transactionsResponse.transactions || [];
-        setTransactions(transactionsData);
-
-        // Fetch categories
-        const categoriesResponse = await getCategories();
-        setCategories(categoriesResponse);
-
-        // Create category map
-        const map = new Map();
-        categoriesResponse.forEach((category: { id: number; name: string; category_type: string }) => {
-          map.set(category.id, { name: category.name, type: category.category_type });
-        });
-        setCategoryMap(map);
-
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-      }
-    };
-
     fetchDashboardData();
   }, []);
 
-  
+  const openIncomeModal = () => setIsIncomeModalOpen(true);
+  const closeIncomeModal = () => setIsIncomeModalOpen(false);
+
+  const handleIncomeSubmit = () => {
+    closeIncomeModal();
+    fetchDashboardData();
+  }
+
+  const openExpenseModal = () => setIsExpenseModalOpen(true);
+  const closeExpenseModal = () => setIsExpenseModalOpen(false);
+
+  const handleExpenseSubmit = () => {
+    closeExpenseModal();
+    fetchDashboardData();
+  } 
 
   return (
     <div className="p-4">
@@ -99,7 +128,7 @@ const Dashboard = () => {
         <div className="card mb-4">
           <div className="card-header">Histórico Detalhado</div>
           <div className="card-body">
-            <ListTrasactions 
+            <ListTransactions 
               transactions={transactions}
               categoryMap={categoryMap}
             /> 
@@ -107,10 +136,27 @@ const Dashboard = () => {
         </div>
 
         <div className="text-center mt-4">
-          <button className="btn btn-success btn-lg me-2">Adicionar Receita</button>
-          <button className="btn btn-danger btn-lg">Adicionar Despesa</button>
+          <button className="btn btn-success btn-lg me-2" onClick={openIncomeModal}>Adicionar Receita</button>
+          <button className="btn btn-danger btn-lg" onClick={openExpenseModal}>Adicionar Despesa</button>
         </div>
       </div>
+      {isIncomeModalOpen && (
+        <IncomeModal 
+          onSubimit={handleIncomeSubmit} 
+          onCancel={closeIncomeModal} 
+          categories={incomeCategories}
+          accountId={accounts[0]?.id}
+        />
+      )}
+
+      {isExpenseModalOpen && (
+        <ExpenseModal 
+          onSubimit={handleExpenseSubmit} 
+          onCancel={closeExpenseModal} 
+          categories={expenseCategories}
+          accountId={accounts[0]?.id}
+        />
+      )}
     </div>
   );
 };

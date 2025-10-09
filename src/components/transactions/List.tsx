@@ -9,7 +9,7 @@ interface ListProps {
   categoryMap: Map<number, { name: string; type: string }>;
 }
 
-export default function List( { transactions, categoryMap }: ListProps) {
+export default function ListTransactions( { transactions, categoryMap }: ListProps) {
   return (
     <div className="table-responsive">
       <table className="table table-striped table-hover">
