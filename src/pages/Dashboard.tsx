@@ -1,6 +1,44 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import ListTrasactions from '../components/transactions/List';
+import { getTrasactions } from '../services/trasactions';
+import { getCategories } from '../services/categories';
+
 
 const Dashboard = () => {
+
+  const [transactions, setTransactions] = useState([])
+  const [categories, setCategories] = useState([]);
+  const [categoryMap, setCategoryMap] = useState(new Map());
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        // Fetch transactions
+        const transactionsResponse = await getTrasactions();
+        const transactionsData = transactionsResponse.transactions || [];
+        setTransactions(transactionsData);
+
+        // Fetch categories
+        const categoriesResponse = await getCategories();
+        setCategories(categoriesResponse);
+
+        // Create category map
+        const map = new Map();
+        categoriesResponse.forEach((category: { id: number; name: string; category_type: string }) => {
+          map.set(category.id, { name: category.name, type: category.category_type });
+        });
+        setCategoryMap(map);
+
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  
+
   return (
     <div className="p-4">
       <div className="card shadow-lg p-4 p-md-5" style={{ maxWidth: '1200px', width: '100%', borderRadius: '1rem' }}>
@@ -61,56 +99,10 @@ const Dashboard = () => {
         <div className="card mb-4">
           <div className="card-header">Histórico Detalhado</div>
           <div className="card-body">
-            <div className="table-responsive">
-              <table className="table table-striped table-hover">
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Descrição</th>
-                    <th>Categoria</th>
-                    <th>Tipo</th>
-                    <th>Valor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>01/10/2025</td>
-                    <td>Salário Mensal</td>
-                    <td>Receita</td>
-                    <td>Entrada</td>
-                    <td style={{ color: 'var(--primary-green)' }}>+ R$ 5.000,00</td>
-                  </tr>
-                  <tr>
-                    <td>05/10/2025</td>
-                    <td>Aluguel</td>
-                    <td>Moradia</td>
-                    <td>Saída</td>
-                    <td style={{ color: 'var(--danger-red)' }}>- R$ 1.500,00</td>
-                  </tr>
-                  <tr>
-                    <td>07/10/2025</td>
-                    <td>Supermercado</td>
-                    <td>Alimentação</td>
-                    <td>Saída</td>
-                    <td style={{ color: 'var(--danger-red)' }}>- R$ 700,00</td>
-                  </tr>
-                  <tr>
-                    <td>10/10/2025</td>
-                    <td>Transporte</td>
-                    <td>Transporte</td>
-                    <td>Saída</td>
-                    <td style={{ color: 'var(--danger-red)' }}>- R$ 200,00</td>
-                  </tr>
-                  <tr>
-                    <td>12/10/2025</td>
-                    <td>Freelance</td>
-                    <td>Receita Extra</td>
-                    <td>Entrada</td>
-                    <td style={{ color: 'var(--primary-green)' }}>+ R$ 1.000,00</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <ListTrasactions 
+              transactions={transactions}
+              categoryMap={categoryMap}
+            /> 
           </div>
         </div>
 
