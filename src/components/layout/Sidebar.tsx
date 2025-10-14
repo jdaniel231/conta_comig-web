@@ -23,8 +23,8 @@ const Sidebar = () => {
             </Link>
           </li>
           <li>
-            <Link to="#" className="nav-link text-dark">
-              Transações
+            <Link to="/payment_methods" className={`nav-link ${pathname.startsWith('/payment_methods') ? 'active' : 'text-dark'}`}>
+              Tipo de Pagamento
             </Link>
           </li>
           <li>

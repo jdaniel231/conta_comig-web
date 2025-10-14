@@ -9,6 +9,9 @@ import ProtectedLayout from './components/layout/ProtectedLayout'
 import Accounts from './pages/Accounts/Index'
 import AccountsNew from './pages/Accounts/New'
 import AccountsEdit from './pages/Accounts/Edit'
+import PaymentMethods from './pages/Payment_methods/Index'
+import PaymentMethodsNew from './pages/Payment_methods/New'
+import PaymentMethodsEdit from './pages/Payment_methods/Edit'
 
 function App() {
   const isAuthenticated = !!localStorage.getItem('token');
@@ -28,6 +31,9 @@ function App() {
         <Route path="/contas" element={<Accounts />} />
         <Route path="/contas/nova" element={<AccountsNew />} />
         <Route path="/contas/editar/:id" element={<AccountsEdit />} />
+        <Route path="/payment_methods" element={<PaymentMethods />} />
+        <Route path="/payment_methods/nova" element={<PaymentMethodsNew />} />
+        <Route path="/payment_methods/editar/:id" element={<PaymentMethodsEdit />} />
       </Route>
 
       <Route
