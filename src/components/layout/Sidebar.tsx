@@ -18,8 +18,8 @@ const Sidebar = () => {
             </Link>
           </li>
           <li>
-            <Link to="#" className="nav-link text-dark">
-              Visão Geral
+            <Link to="/contas" className={`nav-link ${pathname.startsWith('/contas') ? 'active' : 'text-dark'}`}>
+              Contas
             </Link>
           </li>
           <li>

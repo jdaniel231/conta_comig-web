@@ -6,6 +6,9 @@ import Categories from './pages/categories/Index'
 import CategorieNew from './pages/categories/New'
 import CategorieEdit from './pages/categories/Edit'
 import ProtectedLayout from './components/layout/ProtectedLayout'
+import Accounts from './pages/Accounts/Index'
+import AccountsNew from './pages/Accounts/New'
+import AccountsEdit from './pages/Accounts/Edit'
 
 function App() {
   const isAuthenticated = !!localStorage.getItem('token');
@@ -22,6 +25,9 @@ function App() {
         <Route path="/categorias" element={<Categories />} />
         <Route path="/categorias/nova" element={<CategorieNew />} />
         <Route path="/categorias/editar/:id" element={<CategorieEdit />} />
+        <Route path="/contas" element={<Accounts />} />
+        <Route path="/contas/nova" element={<AccountsNew />} />
+        <Route path="/contas/editar/:id" element={<AccountsEdit />} />
       </Route>
 
       <Route
