@@ -5,15 +5,17 @@ import { getCategories } from '../services/categories';
 import IncomeModal from '../components/transactions/IncomeModal';
 import { getAccounts } from '../services/accounts';
 import ExpenseModal from '../components/transactions/ExpenseModal';
+import { getPaymentMethods } from '../services/payment_method';
 
 const Dashboard = () => {
-
-  const [transactions, setTransactions] = useState([])
+  const [transactions, setTransactions] = useState([]);
   const [accounts, setAccounts] = useState([]);
+  const [paymentMethods, setPaymentMethods] = useState([]);
   const [categories, setCategories] = useState([]);
   const [incomeCategories, setIncomeCategories] = useState([]);
   const [expenseCategories, setExpenseCategories] = useState([]);
   const [categoryMap, setCategoryMap] = useState(new Map());
+  const [paymentMethodMap, setPaymentMethodMap] = useState(new Map()); // <- adicionado
   const [isIncomeModalOpen, setIsIncomeModalOpen] = useState(false);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
 
@@ -21,28 +23,47 @@ const Dashboard = () => {
     try {
       // Fetch accounts
       const accountsResponse = await getAccounts();
-      setAccounts(accountsResponse.accounts || []);
+      setAccounts(accountsResponse?.accounts || accountsResponse || []);
+
+      // Fetch payment methods
+      const paymentMethodsResponse = await getPaymentMethods();
+      // normaliza para array (API pode retornar { payment_methods: [...] } ou já um array)
+      const paymentMethodsArray = Array.isArray(paymentMethodsResponse)
+        ? paymentMethodsResponse
+        : paymentMethodsResponse?.payment_methods || [];
+      setPaymentMethods(paymentMethodsArray);
 
       // Fetch transactions
       const transactionsResponse = await getTransactions();
-      const transactionsData = transactionsResponse.transactions || [];
+      const transactionsData = transactionsResponse?.transactions || transactionsResponse || [];
       setTransactions(transactionsData);
 
       // Fetch categories
       const categoriesResponse = await getCategories();
-      setCategories(categoriesResponse);
-      const income = categoriesResponse.filter(c => c.category_type === 'income');
-      const expense = categoriesResponse.filter(c => c.category_type === 'expense');
+      const categoriesArray = Array.isArray(categoriesResponse)
+        ? categoriesResponse
+        : categoriesResponse?.categories || [];
+      setCategories(categoriesArray);
+
+      const income = categoriesArray.filter((c) => c.category_type === 'income');
+      const expense = categoriesArray.filter((c) => c.category_type === 'expense');
       setIncomeCategories(income);
       setExpenseCategories(expense);
 
       // Create category map
-      const map = new Map();
-      categoriesResponse.forEach((category: { id: number; name: string; category_type: string }) => {
-        map.set(category.id, { name: category.name, type: category.category_type });
-      });
-      setCategoryMap(map);
+      const newCategoryMap = new Map(
+        categoriesArray.map((c: { id: number; name: string; category_type: string }) => [
+          c.id,
+          { name: c.name, type: c.category_type },
+        ])
+      );
+      setCategoryMap(newCategoryMap);
 
+      // Create payment method map (protegendo caso não seja array)
+      const newPaymentMethodMap = new Map(
+        paymentMethodsArray.map((pm: { id: number; name: string }) => [pm.id, { name: pm.name }])
+      );
+      setPaymentMethodMap(newPaymentMethodMap);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     }
@@ -50,6 +71,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     fetchDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openIncomeModal = () => setIsIncomeModalOpen(true);
@@ -58,7 +80,7 @@ const Dashboard = () => {
   const handleIncomeSubmit = () => {
     closeIncomeModal();
     fetchDashboardData();
-  }
+  };
 
   const openExpenseModal = () => setIsExpenseModalOpen(true);
   const closeExpenseModal = () => setIsExpenseModalOpen(false);
@@ -66,7 +88,7 @@ const Dashboard = () => {
   const handleExpenseSubmit = () => {
     closeExpenseModal();
     fetchDashboardData();
-  } 
+  };
 
   return (
     <div className="p-4">
@@ -128,10 +150,11 @@ const Dashboard = () => {
         <div className="card mb-4">
           <div className="card-header">Histórico Detalhado</div>
           <div className="card-body">
-            <ListTransactions 
+            <ListTransactions
               transactions={transactions}
               categoryMap={categoryMap}
-            /> 
+              paymentMethodMap={paymentMethodMap}
+            />
           </div>
         </div>
 
@@ -140,21 +163,23 @@ const Dashboard = () => {
           <button className="btn btn-danger btn-lg" onClick={openExpenseModal}>Adicionar Despesa</button>
         </div>
       </div>
+
       {isIncomeModalOpen && (
-        <IncomeModal 
-          onSubimit={handleIncomeSubmit} 
-          onCancel={closeIncomeModal} 
+        <IncomeModal
+          onSubimit={handleIncomeSubmit}
+          onCancel={closeIncomeModal}
           categories={incomeCategories}
           accountId={accounts[0]?.id}
         />
       )}
 
       {isExpenseModalOpen && (
-        <ExpenseModal 
-          onSubimit={handleExpenseSubmit} 
-          onCancel={closeExpenseModal} 
+        <ExpenseModal
+          onSubimit={handleExpenseSubmit}
+          onCancel={closeExpenseModal}
           categories={expenseCategories}
           accountId={accounts[0]?.id}
+          payment_methods={paymentMethods}
         />
       )}
     </div>
