@@ -5,20 +5,23 @@ interface ListProps {
     description: string;
     category_id: number;
     amout: string;
+    payment_method_id: number;
   }>;
   categoryMap: Map<number, { name: string; type: string }>;
+  paymentMethodMap: Map<number, { name: string }>;
 }
 
-export default function ListTransactions( { transactions, categoryMap }: ListProps) {
+export default function ListTransactions( { transactions, categoryMap, paymentMethodMap }: ListProps ) {
   return (
     <div className="table-responsive">
       <table className="table table-striped table-hover">
         <thead>
           <tr>
             <th>Data</th>
-            <th>Descrição</th>
             <th>Categoria</th>
-            <th>Tipo</th>
+            {/* <th>Tipo</th> */}
+            <th>Pagamento</th>
+            <th>Descrição</th>
             <th>Valor</th>
           </tr>
         </thead>
@@ -28,15 +31,18 @@ export default function ListTransactions( { transactions, categoryMap }: ListPro
             const category = categoryMap.get(t.category_id);
             const categoryName = category?.name || 'N/A';
             const rawCategoryType = category?.type || 'N/A';
-            const displayCategoryType = rawCategoryType.toLowerCase() === 'income' ? 'Renda' : 'Despesa';
+            const payment_method = paymentMethodMap.get(t.payment_method_id);
+            const paymentName = payment_method?.name || 'N/A';
+            // const displayCategoryType = rawCategoryType.toLowerCase() === 'income' ? 'Renda' : 'Despesa';
             const isIncome = rawCategoryType.toLowerCase() === 'income';
 
             return (
               <tr key={t.id}>
                 <td>{new Date(t.date).toLocaleDateString('pt-BR')}</td>
-                <td>{t.description}</td>
                 <td>{categoryName}</td>
-                <td>{displayCategoryType}</td>
+                {/* <td>{displayCategoryType}</td> */}
+                <td>{paymentName}</td>
+                <td>{t.description}</td>
                 <td
                   style={{
                     color: isIncome

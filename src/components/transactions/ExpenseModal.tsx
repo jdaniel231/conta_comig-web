@@ -3,13 +3,14 @@ import { createTransaction } from '../../services/transactions';
 import {NumericFormat} from 'react-number-format';
 
 
-export default function ExpenseModal({ initialData = {}, onSubimit, onCancel, categories = [], accountId = null }) {
+export default function ExpenseModal({ initialData = {}, onSubimit, onCancel, categories = [], accountId = null, payment_methods = [] }) {
   const [form, setForm] = useState({
     amout: initialData.amout || '',
     date: initialData.date || '',
     description: initialData.description || '',
     category_id: initialData.category_id || '',
     account_id: initialData.account_id || accountId,
+    payment_method_id: initialData.payment_method_id || '',
   });
 
   
@@ -31,18 +32,25 @@ export default function ExpenseModal({ initialData = {}, onSubimit, onCancel, ca
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             <div className="mb-3">
-              <label htmlFor="description" className="form-label">
-                Descrição <span className="text-danger">*</span>
+              <label htmlFor="category_id" className="form-label">
+                Categoria <span className="text-danger">*</span>
               </label>
-              <input
-                type="text"
-                id="description"
-                className="form-control"
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              <select
+                id="category_id"
+                className="form-select"
+                value={form.category_id}
+                onChange={(e) => setForm({ ...form, category_id: e.target.value })}
                 required
-              />
+              >
+                <option value="">Selecione</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
             </div>
+            
 
             <div className="mb-3">
               <label htmlFor="amout" className="form-label">
@@ -80,26 +88,40 @@ export default function ExpenseModal({ initialData = {}, onSubimit, onCancel, ca
               />
             </div>
 
-            <div className="mb-3">
-              <label htmlFor="category_id" className="form-label">
-                Categoria <span className="text-danger">*</span>
-              </label>
-              <select
-                id="category_id"
-                className="form-select"
-                value={form.category_id}
-                onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                required
-              >
-                <option value="">Selecione</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            
           </div>
+
+          <div className="mb-3">
+            <label htmlFor="payment_method_id" className="form-label">
+              Pagamento <span className="text-danger">*</span>
+            </label>
+            <select
+              id="payment_method_id"
+              className="form-select"
+              value={form.payment_method_id}
+              onChange={(e) => setForm({ ...form, payment_method_id: e.target.value })}
+              required
+            >
+              <option value="">Selecione</option>
+              {payment_methods.map((payment_method) => (
+                <option key={payment_method.id} value={payment_method.id}>
+                  {payment_method.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="mb-3">
+              <label htmlFor="description" className="form-label">
+                Descrição
+              </label>
+              <input
+                type="text"
+                id="description"
+                className="form-control"
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+            </div>
 
           <div className="modal-footer">
             <button type="submit" className="btn btn-primary">
